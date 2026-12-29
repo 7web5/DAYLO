@@ -6,7 +6,7 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 60,
-      "includeFiles": "{dist/**,node_modules/{libsql,@libsql,@neon-rs,detect-libc,tesseract.js,tesseract.js-core,bmp-js,is-url,wasm-feature-detect,regenerator-runtime,zlibjs,node-fetch,whatwg-url,tr46,webidl-conversions}/**,node_modules/@tesseract.js-data/eng/{package.json,index.js,4.0.0_best_int/**}}"
+      "includeFiles": "{dist/**,node_modules/{libsql,@libsql,@neon-rs,detect-libc,tesseract.js,tesseract.js-core,zlibjs}/**,node_modules/@tesseract.js-data/eng/{package.json,index.js,4.0.0_best_int/**}}"
     }
   },
   "rewrites": [

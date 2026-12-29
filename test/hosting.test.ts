@@ -21,6 +21,7 @@ test('on Vercel, DEYLO refuses to run on a disk that gets wiped', () => {
 
 test('the database driver, which Vercel can’t detect by itself, is listed for packaging', () => {
   const json = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+  assert.ok(json.functions['api/index.js'].includeFiles.length <= 256, 'Vercel rejects longer lists');
   for (const name of ['libsql', '@libsql', '@neon-rs', 'detect-libc']) assert.ok(json.functions['api/index.js'].includeFiles.includes(`${name},`), name);
 });
 
