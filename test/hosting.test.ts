@@ -11,11 +11,17 @@ const key = 'ab'.repeat(32);
 const vercel = { VERCEL: '1', ENCRYPTION_KEY: key, VERCEL_PROJECT_PRODUCTION_URL: 'deylo.example.com', VERCEL_URL: 'deylo-abc.example.com' };
 
 test('on Vercel, DEYLO refuses to run on a disk that gets wiped', () => {
-  assert.throws(() => loadConfig(vercel), /TURSO_DATABASE_URL/);
-  assert.throws(() => loadConfig({ ...vercel, ENCRYPTION_KEY: undefined, TURSO_DATABASE_URL: 'libsql://x' }), /ENCRYPTION_KEY/);
-  const c = loadConfig({ ...vercel, TURSO_DATABASE_URL: 'libsql://x' });
+  assert.throws(() => loadConfig(vercel), /TURSO_DATABASE_URL, TURSO_AUTH_TOKEN\./);
+  assert.throws(() => loadConfig({ ...vercel, ENCRYPTION_KEY: undefined, TURSO_DATABASE_URL: 'libsql://x', TURSO_AUTH_TOKEN: 't' }), /variables: ENCRYPTION_KEY\./);
+  const c = loadConfig({ ...vercel, STORAGE_TURSO_DATABASE_URL: 'libsql://x', STORAGE_TURSO_AUTH_TOKEN: 't' });
+  assert.deepEqual(c.database, { url: 'libsql://x', token: 't' });
   assert.deepEqual([c.production, c.trustProxy, c.appUrl, c.altUrls], [true, true, 'https://deylo.example.com', ['https://deylo-abc.example.com']]);
   assert.ok(c.maxFile < 4.5e6);
+});
+
+test('the database driver, which Vercel can’t detect by itself, is listed for packaging', () => {
+  const json = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+  for (const name of ['libsql', '@libsql', '@neon-rs', 'detect-libc']) assert.ok(json.functions['api/index.js'].includeFiles.includes(`${name},`), name);
 });
 
 test('pages on Vercel get the same security headers as the local server', () => {

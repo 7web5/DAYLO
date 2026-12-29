@@ -279,7 +279,7 @@ export function createApp(config: Config, log: Logger, opts: { dbPath?: string; 
     const hit = matches.find((x) => x.r.method === req.method);
     if (!hit) throw matches.length ? new AppError(405, 'method', 'Not supported.') : notFound('That page');
     // SameSite cookies plus an Origin check stop other sites acting for the user.
-    if (req.method !== 'GET' && (req.headers.origin ? !origins.has(req.headers.origin) : req.headers['x-deylo'] !== '1')) throw new AppError(403, 'origin', 'This request came from another site.');
+    if (req.method !== 'GET' && (req.headers.origin ? !origins.has(req.headers.origin) && !sameHost(req.headers.origin, req.headers.host) : req.headers['x-deylo'] !== '1')) throw new AppError(403, 'origin', 'This request came from another site.');
     const token = req.headers.cookie?.split(/;\s*/).find((x) => x.startsWith(`${cookie}=`))?.slice(cookie.length + 1);
     const session = hit.r.open ? null : auth.resolve(token);
     if (!hit.r.open && !session) throw new AppError(401, 'signed_out', 'Your session has ended. Sign in again.');
@@ -333,6 +333,11 @@ function json(res: ServerResponse, status: number, body: unknown): void {
   const data = JSON.stringify(body);
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(data) });
   res.end(data);
+}
+
+/** True when a request comes from a page on the very address it was sent to. */
+function sameHost(origin: string, host: string | undefined): boolean {
+  return !!host && URL.canParse(origin) && new URL(origin).host === host;
 }
 
 /** Lets work finish after the reply. Serverless hosts otherwise freeze it. */
